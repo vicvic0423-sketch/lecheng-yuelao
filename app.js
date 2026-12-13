@@ -2261,6 +2261,10 @@
       });
     });
 
+    // 防止 iOS / 手機 App 模式下誤觸連點兩下或雙指縮放，同時保留按鈕正常快速連點
+    document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+
     // PWA 手機 App 安裝按鈕與 Service Worker 離線快取註冊
     setupPwaInstall();
   }

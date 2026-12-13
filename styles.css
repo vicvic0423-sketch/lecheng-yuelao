@@ -33,6 +33,8 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] {
@@ -41,6 +43,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
 
 body {

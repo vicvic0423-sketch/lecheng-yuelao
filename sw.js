@@ -5,7 +5,7 @@
  * （特別支援 iOS Safari 音檔 206 Range 請求，離線播放背景音樂與音效也不會中斷）
  * ============================================================================
  */
-const CACHE_NAME = 'yuelao-fortune-pwa-v5';
+const CACHE_NAME = 'yuelao-fortune-pwa-v6';
 
 const CORE_ASSETS = [
   './',
