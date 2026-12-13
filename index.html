@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="誠心呼請樂成宮月老星君、傳統搖籤筒與連擲三聖筊求籤，可安裝為永久離線手機 App。">
+  <meta name="theme-color" content="#962023">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="月老靈籤閣">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <title>月老靈籤閣｜感情專屬線上求籤與擲筊</title>
+  <link rel="stylesheet" href="./styles.css?v=20261214t">
+</head>
+<body>
+  <!-- 頂部廟宇印章與控制列 -->
+  <header class="site-header">
+    <div class="brand-group">
+      <div class="temple-seal" id="sealText" aria-hidden="true">姻緣<br>靈籤</div>
+      <div class="brand-text">
+        <h1 id="siteTitle">月老靈籤閣</h1>
+        <p id="siteSubtitle">紅線牽緣・感情專屬線上求籤</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="pill-toggle pill-rule" aria-label="限定連擲三聖筊規則">
+        🌙 三聖筊
+      </span>
+      <button type="button" class="pill-toggle" id="bgmToggleBtn" aria-pressed="true" title="開關古風背景音樂">
+        🎵 音樂
+      </button>
+      <button type="button" class="pill-toggle" id="soundToggleBtn" aria-pressed="true" title="開關木質搖籤與擲筊音效">
+        🔊 音效
+      </button>
+    </div>
+  </header>
+
+  <!-- 四階段紅線儀式進度 -->
+  <nav class="ritual-progress" aria-label="求籤步驟">
+    <div class="progress-track">
+      <div class="step-node active" data-step="1"><span class="step-dot">一</span><span>呼請月老</span></div>
+      <div class="step-node" data-step="2"><span class="step-dot">二</span><span>搖筒抽籤</span></div>
+      <div class="step-node" data-step="3"><span class="step-dot">三</span><span>連擲三筊</span></div>
+      <div class="step-node" data-step="4"><span class="step-dot">四</span><span>領取靈籤</span></div>
+    </div>
+  </nav>
+
+  <main class="stage-wrapper">
+    <!-- ==================== 階段一：背景照片＋誠心呼請月老星君 ==================== -->
+    <section class="temple-card pray-photo-card" id="stagePray" aria-labelledby="prayHeading">
+      <div class="pray-photo-bg" id="prayPhotoBg" aria-hidden="true"></div>
+      <div class="pray-photo-scrim" aria-hidden="true"></div>
+
+      <div class="pray-photo-content">
+        <div class="pray-header">
+          <span class="pray-kicker">雙手合十・誠心稟報</span>
+          <h2 class="pray-lead" id="prayHeading">請先在心裡默念</h2>
+        </div>
+
+        <blockquote class="pray-mantra-box" id="prayMantraBox">
+          <p class="pray-mantra-line">我是某某某</p>
+          <p class="pray-mantra-line">呼請樂成宮 月老星君</p>
+          <p class="pray-mantra-line">我現在要跟您線上求籤</p>
+          <p class="pray-mantra-line">我想問（例如說正緣、桃花運等！）</p>
+        </blockquote>
+
+        <div class="btn-stack" style="margin-top:4px;">
+          <button type="button" class="btn-gold" id="prayDoneToDrawBtn">🙏 我已默念完成，開始抽籤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 階段二：搖籤筒抽籤 ==================== -->
+    <section class="temple-card" id="stage2" hidden aria-labelledby="stage2Heading">
+      <div class="stage-header">
+        <span class="stage-kicker" id="drawTopicBadge">🏮 誠心求籤</span>
+        <h2 class="stage-title" id="stage2Heading">搖動籤筒・抽取靈籤</h2>
+        <p class="stage-desc" id="stage2Desc">
+          點擊下方紅木籤筒或按鈕，心中持續默念你的感情祈願，靜待靈籤躍出。
+        </p>
+      </div>
+
+      <div class="tube-stage">
+        <div class="tube-aura" aria-hidden="true"></div>
+        <div class="tube-wrapper" id="tubeWrapper" role="button" tabindex="0" aria-label="點擊搖動籤筒">
+          <!-- 躍出的封緘靈籤竹片（未連得三聖筊前不揭曉籤號） -->
+          <div class="rising-stick" id="risingStick" aria-hidden="true">
+            <span class="rising-stick-text" id="risingStickText">靈籤</span>
+          </div>
+
+          <!-- 手繪紅木金箍籤筒 SVG -->
+          <svg viewBox="0 0 180 250" width="180" height="250" aria-hidden="true">
+            <defs>
+              <linearGradient id="woodBody" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#691517" />
+                <stop offset="30%" stop-color="#9e2528" />
+                <stop offset="65%" stop-color="#871c1f" />
+                <stop offset="100%" stop-color="#581012" />
+              </linearGradient>
+              <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#a67521" />
+                <stop offset="45%" stop-color="#f0d188" />
+                <stop offset="100%" stop-color="#996a1c" />
+              </linearGradient>
+              <linearGradient id="stickGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#d8b574" />
+                <stop offset="50%" stop-color="#f7e4bc" />
+                <stop offset="100%" stop-color="#cca662" />
+              </linearGradient>
+            </defs>
+
+            <!-- 筒內竹籤群 -->
+            <g id="sticksCluster">
+              <rect x="46" y="42" width="10" height="72" rx="4" transform="rotate(-11 51 95)" fill="url(#stickGrad)" stroke="#a8803c" stroke-width="1" />
+              <rect x="46" y="42" width="10" height="10" rx="3" transform="rotate(-11 51 95)" fill="#a82427" />
+
+              <rect x="63" y="34" width="11" height="80" rx="4" transform="rotate(-5 68 95)" fill="url(#stickGrad)" stroke="#a8803c" stroke-width="1" />
+              <rect x="63" y="34" width="11" height="10" rx="3" transform="rotate(-5 68 95)" fill="#a82427" />
+
+              <rect x="84" y="30" width="11" height="84" rx="4" fill="url(#stickGrad)" stroke="#a8803c" stroke-width="1" />
+              <rect x="84" y="30" width="11" height="10" rx="3" fill="#a82427" />
+
+              <rect x="105" y="35" width="11" height="80" rx="4" transform="rotate(6 110 95)" fill="url(#stickGrad)" stroke="#a8803c" stroke-width="1" />
+              <rect x="105" y="35" width="11" height="10" rx="3" transform="rotate(6 110 95)" fill="#a82427" />
+
+              <rect x="122" y="44" width="10" height="70" rx="4" transform="rotate(12 127 95)" fill="url(#stickGrad)" stroke="#a8803c" stroke-width="1" />
+              <rect x="122" y="44" width="10" height="10" rx="3" transform="rotate(12 127 95)" fill="#a82427" />
+            </g>
+
+            <!-- 籤筒背面深色開口 -->
+            <ellipse cx="90" cy="96" rx="52" ry="13" fill="#3a0b0c" />
+
+            <!-- 籤筒紅木主體 -->
+            <path d="M38 96 L46 226 C46 234 134 234 134 226 L142 96 Z" fill="url(#woodBody)" stroke="#4c0d0f" stroke-width="1.5" />
+
+            <!-- 金箍雙環 -->
+            <path d="M39 112 Q90 124 141 112 L140 122 Q90 134 40 122 Z" fill="url(#goldBand)" />
+            <path d="M45 204 Q90 215 135 204 L134 214 Q90 225 46 214 Z" fill="url(#goldBand)" />
+
+            <!-- 筒身菱形金框「姻緣」牌 -->
+            <rect x="64" y="138" width="52" height="54" rx="8" fill="#721519" stroke="#e5c37a" stroke-width="2" />
+            <text x="90" y="162" text-anchor="middle" fill="#f7e2b0" font-size="18" font-weight="700" font-family="Songti TC, Noto Serif TC, serif">姻</text>
+            <text x="90" y="184" text-anchor="middle" fill="#f7e2b0" font-size="18" font-weight="700" font-family="Songti TC, Noto Serif TC, serif">緣</text>
+
+            <!-- 筒口高光邊 -->
+            <ellipse cx="90" cy="96" rx="52" ry="13" fill="none" stroke="#d8ab54" stroke-width="2.5" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 抽出籤號後的短暫提示（只顯示第幾首，籤詩內容須連擲三聖筊才揭曉） -->
+      <div class="drawn-callout" id="drawnCallout" hidden>
+        <div class="drawn-lot-big" id="drawnLotTitle">第一首</div>
+        <p class="stage-desc" style="margin-top:4px;">
+          已從 <span id="totalLotCount">40</span> 支靈籤中抽出，正在前往擲筊請示月老星君…
+        </p>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="shakeTubeBtn">🎋 搖動籤筒抽籤</button>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="backToPrayBtn">← 返回呼請月老星君</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 階段三：擬真擲筊請示 ==================== -->
+    <section class="temple-card" id="stage3" hidden aria-labelledby="stage3Heading">
+      <div class="stage-header">
+        <span class="stage-kicker">限定連擲三聖筊</span>
+        <h2 class="stage-title" id="stage3Heading">請示神明・連擲三聖筊</h2>
+        <p class="stage-desc" id="stage3GoalDesc">
+          請再次默念你的感情問題，須連續擲出 3 個「聖筊」才由神明正式賜籤。
+        </p>
+      </div>
+
+      <div class="cast-meta-bar">
+        <span class="lot-pill" id="castLotBadge">🎋 請示中：第一首</span>
+        <span class="sheng-dots" id="shengProgressBox">
+          <span>聖筊進度</span>
+          <span id="shengDotsContainer" style="display:inline-flex;gap:5px;"></span>
+        </span>
+      </div>
+
+      <div class="blocks-arena">
+        <div class="blocks-pair">
+          <div class="block-slot" id="leftBlockSlot">
+            <img class="block-img" id="leftBlockImg" src="./block-yang.png?v=20261214s" alt="左筊">
+            <span class="block-face-tag" id="leftFaceTag">陽面（平）</span>
+          </div>
+          <div class="block-slot" id="rightBlockSlot">
+            <img class="block-img block-img-right" id="rightBlockImg" src="./block-yin.png?v=20261214s" alt="右筊">
+            <span class="block-face-tag" id="rightFaceTag">陰面（凸）</span>
+          </div>
+        </div>
+
+        <div class="cast-result-box" aria-live="polite">
+          <h3 class="cast-result-title" id="castResultTitle">準備就緒</h3>
+          <p class="cast-result-desc" id="castResultDesc">
+            一平一凸為「聖筊」、兩平為「笑筊」、兩凸為「陰筊」。
+          </p>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-gold" id="castBlocksBtn">🌙 誠心擲筊</button>
+        <button type="button" class="btn-primary" id="revealPoemBtn" hidden>📜 領取靈籤與解說</button>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="backToTubeBtn">🎋 放回籤筒重抽</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 階段四：領取靈籤 & PNG 儲存 ==================== -->
+    <section class="temple-card" id="stage4" hidden aria-labelledby="resultLotNumber">
+      <article class="fortune-scroll" id="fortuneScroll">
+        <header class="fortune-banner" id="resultBanner">
+          <div class="fortune-banner-meta">
+            <span id="resultTempleName">月老靈籤閣</span>
+            <span class="fortune-luck-stamp" id="resultLuckBadge" hidden></span>
+          </div>
+          <h2 class="fortune-lot-heading" id="resultLotNumber">第一首</h2>
+          <p class="fortune-story-title" id="resultStoryTitle" hidden></p>
+        </header>
+
+        <div class="fortune-content">
+          <div class="poem-plaque" id="resultPoemPlaque"></div>
+
+          <div class="meaning-block" id="resultMeaningBlock">
+            <h3 class="block-heading" id="resultMeaningHeading">📜 意解</h3>
+            <p class="meaning-text" id="resultExplanation"></p>
+          </div>
+
+          <div class="aspects-grid" id="resultAspectsGrid"></div>
+
+          <div class="reminder-ribbon" id="resultReminder"></div>
+        </div>
+      </article>
+
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="downloadPngBtn">🖼️ 儲存精美籤詩圖卡（PNG）</button>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" id="copyTextBtn">📋 複製籤詩文字</button>
+          <button type="button" class="btn-secondary" id="restartBtn">🎋 重新求一籤</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footerNote">心誠則靈・虔誠默念祈求良緣指引</span>
+    <div class="footer-actions">
+      <button type="button" class="install-app-btn" id="installAppBtn">
+        📲 安裝到手機桌面（永久離線 App）
+      </button>
+      <button type="button" class="admin-trigger" id="openAdminBtn" hidden>
+        ⚙️ 籤詩庫預覽 / 匯入我的 CSV 測試
+      </button>
+    </div>
+  </footer>
+
+  <!-- 手機安裝成永久 App 引導 Dialog -->
+  <dialog class="temple-dialog" id="installDialog">
+    <div class="dialog-head">
+      <h3>📲 安裝到手機桌面（永久使用）</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="關閉">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="install-steps">
+        <div class="install-platform">
+          <strong>🍎 iPhone / iPad（請用 Safari 開啟網址）</strong>
+          <ol>
+            <li>點擊瀏覽器最下方的 <strong>「分享」</strong> 按鈕（方框＋向上箭頭）。</li>
+            <li>往下滑點選 <strong>「加入主畫面」</strong>。</li>
+            <li>點右上角 <strong>「新增」</strong>，桌面就會出現專屬的「月老靈籤閣」App 圖示！</li>
+          </ol>
+        </div>
+        <div class="install-platform">
+          <strong>🤖 Android 手機（請用 Chrome 開啟網址）</strong>
+          <ol>
+            <li>點擊右上角 <strong>「⋮」</strong> 選單。</li>
+            <li>選擇 <strong>「安裝應用程式」</strong> 或 <strong>「加到主畫面」</strong>。</li>
+            <li>確認安裝後，即可像正式 App 一樣全螢幕開啟、離線也能抽籤！</li>
+          </ol>
+        </div>
+      </div>
+      <p style="margin:12px 0 0;font-size:12.5px;color:#645244;text-align:center;">
+        ✨ 提醒：需先透過正式網站網址（例如 Cloudflare Pages 的 https:// 網址）開啟，即可完整啟用離線永久使用功能。
+      </p>
+    </div>
+  </dialog>
+
+  <!-- 管理員：本機 CSV 檢查與單支預覽 Dialog -->
+  <dialog class="temple-dialog" id="adminDialog">
+    <div class="dialog-head">
+      <h3>⚙️ 籤詩庫管理與即時預覽</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="關閉">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="csv-drop" id="adminCsvDrop" tabindex="0" role="button">
+        <strong>📂 點擊或拖曳你的 fortunes.csv 到這裡預覽</strong>
+        <div style="font-size:12.5px;color:#645244;margin-top:4px;">
+          不需上架即可馬上檢查排版、測試擲筊與 PNG 圖卡匯出
+        </div>
+        <input type="file" id="adminCsvInput" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="csv-drop" id="adminBgDrop" tabindex="0" role="button">
+        <strong>🖼️ 點擊選擇「呼請月老」背景照片預覽</strong>
+        <div style="font-size:12.5px;color:#645244;margin-top:4px;">
+          正式使用時請將喜歡的照片命名為 <code>yuelao-bg.jpg</code> 放進資料夾
+        </div>
+        <input type="file" id="adminBgInput" accept="image/*" hidden>
+      </div>
+      <div class="admin-status" id="adminStatus">目前載入中…</div>
+      <p style="margin:0 0 10px;font-size:13px;color:#645244;">點選下方任意一支籤，可跳過擲筊直接預覽完整圖卡：</p>
+      <div class="admin-fortune-list" id="adminFortuneList"></div>
+    </div>
+  </dialog>
+
+  <!-- PNG 圖片預覽與下載 Dialog（特別照顧手機長按存圖與電腦直接下載） -->
+  <dialog class="temple-dialog" id="pngDialog">
+    <div class="dialog-head">
+      <h3>🖼️ 你的專屬靈籤圖卡</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="關閉">×</button>
+    </div>
+    <div class="dialog-body" style="text-align:center;">
+      <img id="pngPreviewImg" class="png-preview-img" alt="靈籤圖卡預覽">
+      <p style="margin:0 0 14px;font-size:13px;color:#645244;">
+        點下方按鈕即可下載 PNG；若使用手機內建瀏覽器，也可以長按上方圖片儲存至相簿！
+      </p>
+      <div class="btn-row">
+        <a id="pngDownloadLink" class="btn-primary" download="love-fortune.png" style="text-decoration:none;">⬇️ 下載高解析圖片</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 專屬背景音樂與真實搖籤／擲筊音效（全部使用原生 audio 預載，100% 穩播不靜音） -->
+  <audio id="bgmAudio" src="./bgm.mp3?v=20261214j" loop preload="auto"></audio>
+  <audio id="sfxShakeAudio" src="./sfx-shake.m4a?v=20261214j" preload="auto"></audio>
+  <audio id="sfxCastAudio" src="./sfx-cast.m4a?v=20261214j" preload="auto"></audio>
+  <audio id="sfxChimeAudio" src="./sfx-chime.m4a?v=20261214j" preload="auto"></audio>
+
+  <script src="./config.js?v=20261214t"></script>
+  <script src="./app.js?v=20261214t"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "月老靈籤閣｜樂成宮月老星君線上求籤",
+  "short_name": "月老靈籤閣",
+  "description": "誠心呼請樂成宮月老星君、傳統搖籤筒與連擲三聖筊求籤，離線也能隨時使用的永久手機 App。",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#962023",
+  "background_color": "#f8f2e6",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
