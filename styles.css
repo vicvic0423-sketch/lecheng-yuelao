@@ -970,10 +970,12 @@ button:disabled {
   background: var(--surface-tint);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 20px 16px;
-  text-align: center;
+  padding: 26px 18px;
   position: relative;
   margin-bottom: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .poem-plaque::before,
@@ -988,13 +990,26 @@ button:disabled {
 .poem-plaque::before { top: 8px; left: 12px; }
 .poem-plaque::after { bottom: 8px; right: 12px; }
 
+.poem-vertical-wrap {
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 4vw, 28px);
+  align-items: flex-start;
+  justify-content: center;
+}
+
 .poem-verse {
   font-family: var(--font-serif);
-  font-size: clamp(19px, 4.6vw, 23px);
+  font-size: clamp(20px, 5vw, 25px);
   font-weight: 700;
-  letter-spacing: 4px;
-  line-height: 1.9;
+  color: #1c1714;
+  letter-spacing: 5px;
+  line-height: 1.4;
   margin: 0;
+  white-space: nowrap;
 }
 
 .meaning-block {

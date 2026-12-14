@@ -32,7 +32,7 @@ window.SITE_CONFIG = {
   // 背景音樂設定：
   // 已綁定資料夾裡的 bgm.mp3（播完會自動無縫循環播放）；若留空則會自動改用內建古風合成配樂
   bgmEnabledByDefault: true,
-  bgmAudioFile: './bgm.mp3?v=20261214j',
+  bgmAudioFile: './bgm.mp3',
   // 背景音樂柔和上限音量
   bgmVolume: 0.22,
   // 剛進頁時音樂慢慢浮現淡入的秒數（預設 6 秒緩緩變大聲至柔和上限）
@@ -41,9 +41,9 @@ window.SITE_CONFIG = {
   // 抽籤／搖籤筒與擲筊音效音量（0.05 ~ 1.0，預設 0.16 輕柔自然）
   sfxVolume: 0.16,
   // 搖籤筒音效檔（預設使用同資料夾的 ./sfx-shake.m4a；若你有自己錄的檔案直接改檔名即可）
-  shakeSfxFile: './sfx-shake.m4a?v=20261214l',
-  castSfxFile: './sfx-cast.m4a?v=20261214l',
-  chimeSfxFile: './sfx-chime.m4a?v=20261214l',
+  shakeSfxFile: './sfx-shake.m4a',
+  castSfxFile: './sfx-cast.m4a',
+  chimeSfxFile: './sfx-chime.m4a',
 
   // 限定需要連續擲出 3 個「聖筊」才揭曉籤詩（傳統廟宇三聖筊儀式）
   requiredSheng: 3,

@@ -22,13 +22,13 @@
         '我想問（例如說正緣、桃花運等！）',
       ],
       bgmEnabledByDefault: true,
-      bgmAudioFile: './bgm.mp3?v=20261214i',
+      bgmAudioFile: './bgm.mp3',
       bgmVolume: 0.22,
       bgmFadeInSeconds: 6,
       sfxVolume: 0.16,
-      shakeSfxFile: './sfx-shake.m4a?v=20261214l',
-      castSfxFile: './sfx-cast.m4a?v=20261214l',
-      chimeSfxFile: './sfx-chime.m4a?v=20261214l',
+      shakeSfxFile: './sfx-shake.m4a',
+      castSfxFile: './sfx-cast.m4a',
+      chimeSfxFile: './sfx-chime.m4a',
       requiredSheng: 3,
       showAdminTools: false,
       footerNote: '心誠則靈・虔誠默念祈求良緣指引',
@@ -831,6 +831,7 @@
   const AmbientBGM = {
     enabled: CONFIG.bgmEnabledByDefault !== false,
     started: false,
+    starting: false,
     pausedByHidden: false,
     audioEl: null,
     mp3FadeRaf: null,
@@ -847,6 +848,13 @@
       [369.99, 440.0, 493.88, 587.33, 440.0, 369.99, 329.63, 293.66],
     ],
     stepIndex: 0,
+
+    isActuallyPlaying() {
+      if (CONFIG.bgmAudioFile) {
+        return Boolean(this.started && this.audioEl && !this.audioEl.paused);
+      }
+      return Boolean(this.started);
+    },
 
     getTargetVolume() {
       // 上限鎖在溫柔舒適的 0.35，預設 0.19，確保怎麼淡入都不會太大聲
@@ -886,13 +894,14 @@
     },
 
     start() {
-      if (!this.enabled || this.started) return;
+      if (!this.enabled || this.starting || this.isActuallyPlaying()) return;
 
       // 模式一：播放你放進資料夾的專屬音樂（預設 ./bgm.mp3）
       if (CONFIG.bgmAudioFile) {
         if (!this.audioEl) {
           this.audioEl = document.getElementById('bgmAudio') || new Audio();
-          if (this.audioEl.getAttribute('src') !== CONFIG.bgmAudioFile) {
+          const currentAttr = this.audioEl.getAttribute('src') || '';
+          if (currentAttr !== CONFIG.bgmAudioFile) {
             this.audioEl.src = CONFIG.bgmAudioFile;
           }
           this.audioEl.loop = true;
@@ -911,15 +920,17 @@
         const fadeMs = this.getFadeSeconds() * 1000;
         const startVol = Math.min(0.03, targetVol * 0.18);
         this.audioEl.volume = startVol;
+        this.starting = true;
 
         const playPromise = this.audioEl.play();
         if (playPromise && typeof playPromise.then === 'function') {
           playPromise
             .then(() => {
+              this.starting = false;
               this.started = true;
               const startAt = performance.now();
               const stepFade = (now) => {
-                if (!this.started || !this.enabled || !this.audioEl) return;
+                if (!this.started || !this.enabled || !this.audioEl || this.audioEl.paused) return;
                 const t = Math.min(1, (now - startAt) / fadeMs);
                 // 平滑緩升曲線，一開始先輕柔浮現，再慢慢漸強至溫柔上限
                 const eased = t * t * (3 - 2 * t);
@@ -931,8 +942,13 @@
               this.mp3FadeRaf = requestAnimationFrame(stepFade);
             })
             .catch(() => {
-              // 若被瀏覽器自動播放政策暫時擋住，保持 started = false 等點擊解鎖，絕不換成別首合成音樂
+              // 若被手機瀏覽器自動播放政策暫時擋住，解除鎖定等下一次觸碰立刻啟動
+              this.starting = false;
+              this.started = false;
             });
+        } else {
+          this.starting = false;
+          this.started = true;
         }
         return;
       }
@@ -1089,6 +1105,7 @@
       this.masterGain = null;
       this.droneOsc1 = null;
       this.droneOsc2 = null;
+      this.starting = false;
       this.started = false;
     },
 
@@ -1328,10 +1345,10 @@
   }
 
   /* ============================================================================
-   * 可愛圓潤紅木筊杯切換（陽面 block-yang.png / 陰面 block-yin.png）
+   * 可愛天然竹頭杯切換（陽面 block-yang.png / 陰面 block-yin.png）
    * ============================================================================ */
-  const BLOCK_IMG_YANG = './block-yang.png?v=20261214s';
-  const BLOCK_IMG_YIN = './block-yin.png?v=20261214s';
+  const BLOCK_IMG_YANG = './block-yang.png?v=20261214v';
+  const BLOCK_IMG_YIN = './block-yin.png?v=20261214v';
 
   function renderMoonBlock(imgEl, isFlat) {
     if (!imgEl) return;
@@ -1587,15 +1604,17 @@
       el.resultStoryTitle.hidden = true;
     }
 
-    // 籤詩詩句
+    // 籤詩詩句（傳統由右至左直列、墨黑色字體）
     el.resultPoemPlaque.replaceChildren();
+    const verticalWrap = document.createElement('div');
+    verticalWrap.className = 'poem-vertical-wrap';
     splitPoemLines(fortune.poem).forEach((line) => {
       const p = document.createElement('p');
       p.className = 'poem-verse';
-      p.style.color = theme.accent;
       p.textContent = line;
-      el.resultPoemPlaque.appendChild(p);
+      verticalWrap.appendChild(p);
     });
+    el.resultPoemPlaque.appendChild(verticalWrap);
 
     // 感情籤意
     if (fortune.explanation) {
@@ -1694,6 +1713,9 @@
     const mctx = measureCanvas.getContext('2d');
 
     const poemLines = splitPoemLines(fortune.poem);
+    const maxPoemChars = poemLines.reduce((m, s) => Math.max(m, Array.from(s).length), 7);
+    const poemCharStep = 60;
+    const plaqueH = 96 + maxPoemChars * poemCharStep;
     const prayerSummary = '🙏 誠心呼請樂成宮月老星君・祈求良緣指引';
     mctx.font = '700 26px ' + sansFont;
     const prayerLines = wrapCjkLines(mctx, prayerSummary, INNER_W - 60);
@@ -1713,7 +1735,7 @@
 
     let totalH = 440; // 頂部紅金橫幅 + 外框留白
     totalH += prayerBoxH + 28; // 祈願條
-    totalH += 72 + Math.max(1, poemLines.length) * 68 + 44; // 詩箋框
+    totalH += plaqueH + 46; // 直排詩箋框
     if (explanationLines.length > 0) {
       totalH += 68 + explanationLines.length * 48 + 34;
     }
@@ -1825,8 +1847,7 @@
     });
     y += prayerBoxH + 28;
 
-    // 5. 中央詩箋框
-    const plaqueH = 66 + Math.max(1, poemLines.length) * 68;
+    // 5. 中央直排詩箋框（由右至左直列、墨黑色書法字體）
     ctx.fillStyle = '#F5ECDC';
     drawRoundedRect(ctx, PAD, y, INNER_W, plaqueH, 18);
     ctx.fill();
@@ -1834,11 +1855,21 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = theme.accent;
+    ctx.fillStyle = '#1C1714';
     ctx.font = '700 46px ' + serifFont;
     ctx.textAlign = 'center';
-    poemLines.forEach((line, idx) => {
-      ctx.fillText(line.split('').join(' '), W / 2, y + 74 + idx * 68);
+    const colCount = Math.max(1, poemLines.length);
+    const colSpacing = Math.min(132, Math.floor((INNER_W - 140) / colCount));
+    const totalColsSpan = (colCount - 1) * colSpacing;
+    const rightMostX = W / 2 + totalColsSpan / 2;
+    const topCharY = y + 86;
+
+    poemLines.forEach((line, colIdx) => {
+      const x = rightMostX - colIdx * colSpacing;
+      const chars = Array.from(line);
+      chars.forEach((ch, rowIdx) => {
+        ctx.fillText(ch, x, topCharY + rowIdx * poemCharStep);
+      });
     });
     y += plaqueH + 46;
 
@@ -2128,20 +2159,13 @@
   }
 
   function bindEvents() {
-    // 瀏覽器安全政策規定需等使用者互動才能出聲（Safari 特別認 click / touchend）：
-    // 同步提早解鎖音效引擎與背景音樂，保留監聽直到音樂成功開始播放！
+    // 手機瀏覽器安全政策：保留輕量互動監聽（絕不永久移除！），
+    // 無論是剛開 App、還是切換出去再回來被 iOS 暫停，只要碰一下螢幕或按鈕就會立刻恢復播放！
     const unlockBgmOnGesture = (e) => {
-      SoundFX.ensureContext(true);
-      if (AmbientBGM.started) {
-        document.removeEventListener('click', unlockBgmOnGesture);
-        document.removeEventListener('touchend', unlockBgmOnGesture);
-        document.removeEventListener('keydown', unlockBgmOnGesture);
-        return;
-      }
       if (e && e.target && e.target.closest && e.target.closest('#bgmToggleBtn')) {
         return;
       }
-      if (AmbientBGM.enabled) {
+      if (AmbientBGM.enabled && !AmbientBGM.isActuallyPlaying()) {
         AmbientBGM.start();
       }
     };
@@ -2149,15 +2173,20 @@
     document.addEventListener('touchend', unlockBgmOnGesture, { passive: true });
     document.addEventListener('keydown', unlockBgmOnGesture);
 
-    // 切換分頁時自動暫停背景音樂，回來再柔和續播
+    // 切換分頁或鎖屏時自動暫停，切回畫面先嘗試續播（若 iOS 擋住則下一下觸碰自動接手）
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (AmbientBGM.started) {
+        if (AmbientBGM.isActuallyPlaying()) {
           AmbientBGM.pausedByHidden = true;
           AmbientBGM.stop();
         }
       } else if (AmbientBGM.pausedByHidden && AmbientBGM.enabled) {
         AmbientBGM.pausedByHidden = false;
+        AmbientBGM.start();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      if (AmbientBGM.enabled && !AmbientBGM.isActuallyPlaying()) {
         AmbientBGM.start();
       }
     });
