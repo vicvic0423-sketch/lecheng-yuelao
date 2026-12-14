@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <title>月老靈籤閣｜感情專屬線上求籤與擲筊</title>
-  <link rel="stylesheet" href="./styles.css?v=20261214v">
+  <link rel="stylesheet" href="./styles.css?v=20261214z">
 </head>
 <body>
   <!-- 頂部廟宇印章與控制列 -->
@@ -214,30 +214,41 @@
       </div>
     </section>
 
-    <!-- ==================== 階段四：領取靈籤 & PNG 儲存 ==================== -->
+    <!-- ==================== 階段四：領取靈籤（原版樂成宮直排籤詩版面）& PNG 儲存 ==================== -->
     <section class="temple-card" id="stage4" hidden aria-labelledby="resultLotNumber">
-      <article class="fortune-scroll" id="fortuneScroll">
-        <header class="fortune-banner" id="resultBanner">
-          <div class="fortune-banner-meta">
-            <span id="resultTempleName">月老靈籤閣</span>
-            <span class="fortune-luck-stamp" id="resultLuckBadge" hidden></span>
+      <article class="traditional-slip" id="fortuneScroll">
+        <!-- 梯形抬頭框：台中樂成宮 / 月老尊神靈籤 -->
+        <header class="slip-trapezoid-head">
+          <svg class="slip-trapezoid-svg" viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="36,2 364,2 398,83 2,83" fill="none" stroke="#181412" stroke-width="2.2" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="slip-head-text">
+            <div class="slip-temple-main" id="slipTempleMain">台 中 樂 成 宮</div>
+            <div class="slip-temple-sub" id="slipTempleSub">月 老 尊 神 靈 籤</div>
           </div>
-          <h2 class="fortune-lot-heading" id="resultLotNumber">第一首</h2>
-          <p class="fortune-story-title" id="resultStoryTitle" hidden></p>
         </header>
 
-        <div class="fortune-content">
-          <div class="poem-plaque" id="resultPoemPlaque"></div>
-
-          <div class="meaning-block" id="resultMeaningBlock">
-            <h3 class="block-heading" id="resultMeaningHeading">📜 意解</h3>
-            <p class="meaning-text" id="resultExplanation"></p>
+        <!-- 籤詩主框（由右至左傳統直排） -->
+        <div class="slip-body-frame">
+          <!-- 最右側：籤號（上）＋ 緣份／婚姻（下） -->
+          <div class="slip-col-right">
+            <h2 class="slip-lot-number" id="resultLotNumber">第一首</h2>
+            <div class="slip-meta-bottom" id="resultAspectsGrid"></div>
           </div>
 
-          <div class="aspects-grid" id="resultAspectsGrid"></div>
+          <!-- 中右區：四句七言詩（兩直欄、上下各兩句） -->
+          <div class="slip-poem-area" id="resultPoemPlaque"></div>
 
-          <div class="reminder-ribbon" id="resultReminder"></div>
+          <!-- 左側區：意解（由右至左直排） -->
+          <div class="slip-explain-area" id="resultMeaningBlock">
+            <div class="slip-explain-text" id="resultExplanation"></div>
+          </div>
         </div>
+
+        <!-- 底部宮址 -->
+        <footer class="slip-address-foot" id="slipAddressFoot">
+          宮址：台中市東區旱溪街48號（旱溪媽祖廟）
+        </footer>
       </article>
 
       <div class="btn-stack">
@@ -345,7 +356,7 @@
   <audio id="sfxCastAudio" src="./sfx-cast.m4a" playsinline preload="auto"></audio>
   <audio id="sfxChimeAudio" src="./sfx-chime.m4a" playsinline preload="auto"></audio>
 
-  <script src="./config.js?v=20261214w"></script>
-  <script src="./app.js?v=20261214w"></script>
+  <script src="./config.js?v=20261214z"></script>
+  <script src="./app.js?v=20261214z"></script>
 </body>
 </html>

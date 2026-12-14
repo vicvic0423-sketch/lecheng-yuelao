@@ -13,6 +13,11 @@ window.SITE_CONFIG = {
   // 印章上的 4 個字（顯示在網站頂部與下載的 PNG 圖卡上）
   sealText: '姻緣靈籤',
 
+  // 靈籤紙上的宮廟抬頭與宮址（與原版樂成宮月老靈籤一致）
+  slipTempleTitle: '台 中 樂 成 宮',
+  slipTempleSubtitle: '月 老 尊 神 靈 籤',
+  slipAddress: '宮址：台中市東區旱溪街48號（旱溪媽祖廟）',
+
   // 籤詩資料檔路徑（部署到網站時會自動讀取同資料夾的 fortunes.csv）
   csvPath: './fortunes.csv',
 

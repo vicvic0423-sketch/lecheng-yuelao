@@ -12,6 +12,9 @@
       templeName: '月老靈籤閣',
       subtitle: '紅線牽緣・感情專屬線上求籤',
       sealText: '姻緣靈籤',
+      slipTempleTitle: '台 中 樂 成 宮',
+      slipTempleSubtitle: '月 老 尊 神 靈 籤',
+      slipAddress: '宮址：台中市東區旱溪街48號（旱溪媽祖廟）',
       csvPath: './fortunes.csv',
       prayBgImage: './yuelao-bg.jpg',
       prayLeadText: '請先在心裡默念',
@@ -1183,17 +1186,14 @@
     revealPoemBtn: document.getElementById('revealPoemBtn'),
     backToTubeBtn: document.getElementById('backToTubeBtn'),
 
-    resultBanner: document.getElementById('resultBanner'),
-    resultTempleName: document.getElementById('resultTempleName'),
-    resultLuckBadge: document.getElementById('resultLuckBadge'),
+    slipTempleMain: document.getElementById('slipTempleMain'),
+    slipTempleSub: document.getElementById('slipTempleSub'),
+    slipAddressFoot: document.getElementById('slipAddressFoot'),
     resultLotNumber: document.getElementById('resultLotNumber'),
-    resultStoryTitle: document.getElementById('resultStoryTitle'),
     resultPoemPlaque: document.getElementById('resultPoemPlaque'),
     resultMeaningBlock: document.getElementById('resultMeaningBlock'),
-    resultMeaningHeading: document.getElementById('resultMeaningHeading'),
     resultExplanation: document.getElementById('resultExplanation'),
     resultAspectsGrid: document.getElementById('resultAspectsGrid'),
-    resultReminder: document.getElementById('resultReminder'),
     downloadPngBtn: document.getElementById('downloadPngBtn'),
     copyTextBtn: document.getElementById('copyTextBtn'),
     restartBtn: document.getElementById('restartBtn'),
@@ -1581,80 +1581,52 @@
       return;
     }
     state.currentFortune = fortune;
-    const theme = getLuckTheme(fortune.luck);
 
-    el.resultBanner.style.background = 'linear-gradient(135deg, ' + theme.bannerBg + ' 0%, ' + theme.bannerBg2 + ' 100%)';
-    el.resultTempleName.textContent = CONFIG.templeName;
-
-    if (fortune.luck) {
-      el.resultLuckBadge.hidden = false;
-      el.resultLuckBadge.textContent = fortune.luck;
-      el.resultLuckBadge.style.background = theme.badgeBg;
-    } else {
-      el.resultLuckBadge.textContent = '';
-      el.resultLuckBadge.hidden = true;
-    }
-
+    el.slipTempleMain.textContent = CONFIG.slipTempleTitle || '台 中 樂 成 宮';
+    el.slipTempleSub.textContent = CONFIG.slipTempleSubtitle || '月 老 尊 神 靈 籤';
+    el.slipAddressFoot.textContent = CONFIG.slipAddress || '宮址：台中市東區旱溪街48號（旱溪媽祖廟）';
     el.resultLotNumber.textContent = fortune.lotNumber;
-    if (fortune.title) {
-      el.resultStoryTitle.hidden = false;
-      el.resultStoryTitle.textContent = '【' + fortune.title + '】';
-    } else {
-      el.resultStoryTitle.textContent = '';
-      el.resultStoryTitle.hidden = true;
+
+    // 1. 中右區：兩直欄四句七言詩（右欄上第1句、下第2句；左欄上第3句、下第4句）
+    el.resultPoemPlaque.replaceChildren();
+    const lines = splitPoemLines(fortune.poem);
+    for (let i = 0; i < lines.length; i += 2) {
+      const col = document.createElement('div');
+      col.className = 'slip-poem-col';
+      for (let j = i; j < Math.min(i + 2, lines.length); j++) {
+        const p = document.createElement('p');
+        p.className = 'slip-poem-verse';
+        p.textContent = lines[j];
+        col.appendChild(p);
+      }
+      el.resultPoemPlaque.appendChild(col);
     }
 
-    // 籤詩詩句（傳統由右至左直列、墨黑色字體）
-    el.resultPoemPlaque.replaceChildren();
-    const verticalWrap = document.createElement('div');
-    verticalWrap.className = 'poem-vertical-wrap';
-    splitPoemLines(fortune.poem).forEach((line) => {
-      const p = document.createElement('p');
-      p.className = 'poem-verse';
-      p.textContent = line;
-      verticalWrap.appendChild(p);
-    });
-    el.resultPoemPlaque.appendChild(verticalWrap);
-
-    // 感情籤意
+    // 2. 左側區：傳統由右至左直排「意解：…」
+    el.resultExplanation.replaceChildren();
     if (fortune.explanation) {
       el.resultMeaningBlock.hidden = false;
-      el.resultMeaningHeading.style.color = theme.accent;
-      el.resultExplanation.textContent = fortune.explanation;
+      const prefix = document.createElement('span');
+      prefix.className = 'slip-explain-prefix';
+      prefix.textContent = '意解：';
+      el.resultExplanation.appendChild(prefix);
+      el.resultExplanation.appendChild(document.createTextNode(fortune.explanation));
     } else {
       el.resultMeaningBlock.hidden = true;
     }
 
-    // 分項感情指引（動態支援任何試算表欄位）
+    // 3. 右下角：緣份／婚姻兩行直排
     el.resultAspectsGrid.replaceChildren();
     if (fortune.extraFields && fortune.extraFields.length > 0) {
       el.resultAspectsGrid.hidden = false;
       fortune.extraFields.forEach((field) => {
-        const card = document.createElement('div');
-        card.className = 'aspect-card';
-
-        const nameEl = document.createElement('span');
-        nameEl.className = 'aspect-name';
-        nameEl.style.color = theme.accent;
-        nameEl.textContent = field.label;
-
-        const valEl = document.createElement('span');
-        valEl.textContent = field.value;
-
-        card.appendChild(nameEl);
-        card.appendChild(valEl);
-        el.resultAspectsGrid.appendChild(card);
+        const lineEl = document.createElement('div');
+        lineEl.className = 'slip-meta-line';
+        lineEl.textContent = field.label + '：' + field.value;
+        el.resultAspectsGrid.appendChild(lineEl);
       });
     } else {
       el.resultAspectsGrid.hidden = true;
-    }
-
-    // 緣分提醒
-    if (fortune.reminder) {
-      el.resultReminder.hidden = false;
-      el.resultReminder.textContent = '🏮 ' + fortune.reminder;
-    } else {
-      el.resultReminder.hidden = true;
     }
 
     // 恢復重抽按鈕樣式
@@ -1700,283 +1672,156 @@
     ctx.closePath();
   }
 
+  /** 在 Canvas 繪製單一垂直書法字元（妥善處理中文直排標點符號） */
+  function drawVerticalChar(ctx, ch, x, y, fontSize) {
+    if (ch === '：' || ch === ':') {
+      ctx.fillText('︰', x, y);
+      return;
+    }
+    if (ch === '，' || ch === '。' || ch === '、') {
+      ctx.fillText(ch, x + fontSize * 0.24, y - fontSize * 0.2);
+      return;
+    }
+    ctx.fillText(ch, x, y);
+  }
+
   function generateFortunePng(fortune) {
-    const W = 1080;
-    const PAD = 74;
-    const INNER_W = W - PAD * 2;
-    const theme = getLuckTheme(fortune.luck);
+    // 100% 還原台中樂成宮粉紅桃花靈籤版面（960 × 1920 高解析直式圖卡）
+    const W = 960;
+    const H = 1920;
     const serifFont = '"Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif';
     const sansFont = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif';
 
-    // 先用離屏 canvas 量測總高度，保證內容再多也不會被裁切！
-    const measureCanvas = document.createElement('canvas');
-    const mctx = measureCanvas.getContext('2d');
-
-    const poemLines = splitPoemLines(fortune.poem);
-    const maxPoemChars = poemLines.reduce((m, s) => Math.max(m, Array.from(s).length), 7);
-    const poemCharStep = 60;
-    const plaqueH = 96 + maxPoemChars * poemCharStep;
-    const prayerSummary = '🙏 誠心呼請樂成宮月老星君・祈求良緣指引';
-    mctx.font = '700 26px ' + sansFont;
-    const prayerLines = wrapCjkLines(mctx, prayerSummary, INNER_W - 60);
-    const prayerBoxH = Math.max(64, 28 + prayerLines.length * 36);
-
-    mctx.font = '400 32px ' + sansFont;
-    const explanationLines = fortune.explanation ? wrapCjkLines(mctx, fortune.explanation, INNER_W - 76) : [];
-
-    mctx.font = '400 29px ' + sansFont;
-    const measuredAspects = (fortune.extraFields || []).map((f) => ({
-      label: f.label,
-      lines: wrapCjkLines(mctx, f.value, INNER_W - 240),
-    }));
-
-    mctx.font = '600 30px ' + sansFont;
-    const reminderLines = fortune.reminder ? wrapCjkLines(mctx, '🏮 ' + fortune.reminder, INNER_W - 96) : [];
-
-    let totalH = 440; // 頂部紅金橫幅 + 外框留白
-    totalH += prayerBoxH + 28; // 祈願條
-    totalH += plaqueH + 46; // 直排詩箋框
-    if (explanationLines.length > 0) {
-      totalH += 68 + explanationLines.length * 48 + 34;
-    }
-    if (measuredAspects.length > 0) {
-      totalH += 36;
-      measuredAspects.forEach((a) => {
-        totalH += Math.max(1, a.lines.length) * 44 + 44;
-      });
-      totalH += 16;
-    }
-    if (reminderLines.length > 0) {
-      totalH += 44 + reminderLines.length * 44 + 44;
-    }
-    totalH += 130; // 底部日期與落款印章
-    totalH = Math.max(1460, totalH);
-
     const canvas = document.createElement('canvas');
     canvas.width = W;
-    canvas.height = totalH;
+    canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // 1. 宣紙溫潤底色
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, totalH);
-    bgGrad.addColorStop(0, '#FBF6EC');
-    bgGrad.addColorStop(0.5, '#F8F1E3');
-    bgGrad.addColorStop(1, '#F2E7D2');
+    // 1. 粉紅桃花籤紙底色與柔邊
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, '#FFD4F7');
+    bgGrad.addColorStop(0.55, '#FFC2F2');
+    bgGrad.addColorStop(1, '#FFB7EE');
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, totalH);
+    ctx.fillRect(0, 0, W, H);
 
-    // 2. 雙層金線外框
-    ctx.strokeStyle = '#C99A44';
+    ctx.strokeStyle = '#EC83DC';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, W - 10, H - 10);
+
+    const frameL = 56;
+    const frameR = W - 56;
+    const trapTopY = 66;
+    const trapBotY = 276;
+    const bodyBotY = H - 122;
+
+    // 2. 頂部梯形抬頭框
+    ctx.strokeStyle = '#151210';
     ctx.lineWidth = 4;
-    drawRoundedRect(ctx, 32, 32, W - 64, totalH - 64, 28);
+    ctx.beginPath();
+    ctx.moveTo(frameL + 72, trapTopY);
+    ctx.lineTo(frameR - 72, trapTopY);
+    ctx.lineTo(frameR, trapBotY);
+    ctx.lineTo(frameL, trapBotY);
+    ctx.closePath();
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(201, 154, 68, 0.45)';
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, 48, 48, W - 96, totalH - 96, 20);
-    ctx.stroke();
+    // 3. 主長方形框
+    ctx.strokeRect(frameL, trapBotY, frameR - frameL, bodyBotY - trapBotY);
 
-    // 3. 頂部宮廟橫幅
-    const bannerX = PAD;
-    const bannerY = 76;
-    const bannerH = 290;
-    const bannerGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + INNER_W, bannerY + bannerH);
-    bannerGrad.addColorStop(0, theme.bannerBg);
-    bannerGrad.addColorStop(1, theme.bannerBg2);
-    ctx.fillStyle = bannerGrad;
-    drawRoundedRect(ctx, bannerX, bannerY, INNER_W, bannerH, 22);
-    ctx.fill();
-
-    // 橫幅內金線框
-    ctx.strokeStyle = 'rgba(229, 195, 122, 0.55)';
-    ctx.lineWidth = 2;
-    drawRoundedRect(ctx, bannerX + 14, bannerY + 14, INNER_W - 28, bannerH - 28, 15);
-    ctx.stroke();
-
-    // 宮廟名稱
-    ctx.fillStyle = '#F6DFB0';
-    ctx.font = '700 28px ' + serifFont;
+    // 4. 抬頭文字：台 中 樂 成 宮 / 月 老 尊 神 靈 籤
+    ctx.fillStyle = '#12100E';
     ctx.textAlign = 'center';
-    ctx.fillText(CONFIG.templeName + ' ・ ' + CONFIG.subtitle, W / 2, bannerY + 66);
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 68px ' + sansFont;
+    ctx.fillText(CONFIG.slipTempleTitle || '台 中 樂 成 宮', W / 2, trapTopY + 76);
 
-    // 籤號大字
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 72px ' + serifFont;
-    ctx.fillText(fortune.lotNumber, W / 2, bannerY + 165);
-
-    // 標題典故
-    if (fortune.title) {
-      ctx.fillStyle = 'rgba(255, 248, 232, 0.92)';
-      ctx.font = '600 34px ' + serifFont;
-      ctx.fillText('【' + fortune.title + '】', W / 2, bannerY + 232);
-    }
-
-    // 右上角吉凶朱金印章
-    if (fortune.luck) {
-      const badgeW = Math.max(118, fortune.luck.length * 36 + 44);
-      const badgeH = 54;
-      const bx = bannerX + INNER_W - badgeW - 30;
-      const by = bannerY + 30;
-      ctx.fillStyle = theme.badgeBg;
-      drawRoundedRect(ctx, bx, by, badgeW, badgeH, 10);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,248,232,0.85)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 30px ' + serifFont;
-      ctx.textAlign = 'center';
-      ctx.fillText(fortune.luck, bx + badgeW / 2, by + 38);
-    }
-
-    let y = bannerY + bannerH + 34;
-
-    // 4. 祈願條（有填就自動換行顯示，沒填就顯示簡潔祈願語）
-    ctx.fillStyle = '#FDF4F2';
-    drawRoundedRect(ctx, PAD, y, INNER_W, prayerBoxH, 14);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(150, 32, 35, 0.22)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = '#7A1B1E';
-    ctx.font = '700 26px ' + sansFont;
-    ctx.textAlign = 'center';
-    prayerLines.forEach((line, idx) => {
-      ctx.fillText(line, W / 2, y + 40 + idx * 36);
-    });
-    y += prayerBoxH + 28;
-
-    // 5. 中央直排詩箋框（由右至左直列、墨黑色書法字體）
-    ctx.fillStyle = '#F5ECDC';
-    drawRoundedRect(ctx, PAD, y, INNER_W, plaqueH, 18);
-    ctx.fill();
-    ctx.strokeStyle = '#DFC9A1';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#1C1714';
     ctx.font = '700 46px ' + serifFont;
-    ctx.textAlign = 'center';
-    const colCount = Math.max(1, poemLines.length);
-    const colSpacing = Math.min(132, Math.floor((INNER_W - 140) / colCount));
-    const totalColsSpan = (colCount - 1) * colSpacing;
-    const rightMostX = W / 2 + totalColsSpan / 2;
-    const topCharY = y + 86;
+    ctx.fillText(CONFIG.slipTempleSubtitle || '月 老 尊 神 靈 籤', W / 2, trapTopY + 158);
 
-    poemLines.forEach((line, colIdx) => {
-      const x = rightMostX - colIdx * colSpacing;
-      const chars = Array.from(line);
-      chars.forEach((ch, rowIdx) => {
-        ctx.fillText(ch, x, topCharY + rowIdx * poemCharStep);
+    // 5. 最右側上方：籤號（直排大字）
+    const lotChars = Array.from(fortune.lotNumber || '');
+    ctx.font = '700 72px ' + serifFont;
+    const lotX = frameR - 78;
+    const lotStartY = trapBotY + 108;
+    lotChars.forEach((ch, idx) => {
+      drawVerticalChar(ctx, ch, lotX, lotStartY + idx * 96, 72);
+    });
+
+    // 6. 最右側下方：緣份／婚姻（直排兩欄）
+    const extraFields = fortune.extraFields || [];
+    ctx.font = '700 38px ' + serifFont;
+    extraFields.forEach((field, idx) => {
+      const fx = frameR - 54 - idx * 54;
+      const chars = Array.from(field.label + '：' + field.value);
+      const startY = bodyBotY - 58 - (chars.length - 1) * 46;
+      chars.forEach((ch, ci) => {
+        drawVerticalChar(ctx, ch, fx, startY + ci * 46, 38);
       });
     });
-    y += plaqueH + 46;
 
-    // 6. 感情籤意
-    if (explanationLines.length > 0) {
-      ctx.textAlign = 'left';
-      ctx.fillStyle = theme.accent;
-      ctx.font = '800 34px ' + serifFont;
-      ctx.fillText('📜 意解', PAD + 14, y);
-      y += 48;
+    // 7. 中右區：四句七言詩（兩直欄、上下各兩句，墨黑粗明體）
+    const poemLines = splitPoemLines(fortune.poem);
+    ctx.font = '800 58px ' + serifFont;
+    const poemColXs = [frameR - 216, frameR - 318];
+    const topPoemStartY = trapBotY + 318;
+    const botPoemStartY = trapBotY + 955;
+    const poemStepY = 74;
 
-      ctx.fillStyle = '#2B2019';
-      ctx.font = '400 31px ' + sansFont;
-      explanationLines.forEach((line) => {
-        ctx.fillText(line, PAD + 14, y);
-        y += 48;
+    poemLines.forEach((line, idx) => {
+      const col = Math.floor(idx / 2);
+      const isBottom = idx % 2 === 1;
+      const x = poemColXs[col] !== undefined ? poemColXs[col] : poemColXs[1] - (col - 1) * 96;
+      const startY = isBottom ? botPoemStartY : topPoemStartY;
+      Array.from(line).forEach((ch, ci) => {
+        drawVerticalChar(ctx, ch, x, startY + ci * poemStepY, 58);
       });
-      y += 24;
+    });
+
+    // 8. 左側區：意解（自動計算均勻欄寬與字距，完整填滿左側版面不留大片空白）
+    if (fortune.explanation) {
+      const fullExp = '意解：' + fortune.explanation;
+      const expChars = Array.from(fullExp);
+      const expAreaRightX = frameR - 418;
+      const expAreaLeftX = frameL + 50;
+      const expTopY = trapBotY + 84;
+      const expBodyTopY = trapBotY + 276; // 第 2 欄起對齊「意解：」下方，完全還原原版排版！
+      const expBotY = bodyBotY - 58;
+
+      const availW = expAreaRightX - expAreaLeftX;
+      const firstColH = expBotY - expTopY;
+      const otherColH = expBotY - expBodyTopY;
+
+      // 依總字數自動分配成 6~7 欄，字體飽滿大氣並完整填滿整個左側寬度
+      const expFont = 46;
+      const rowStep = 76;
+      const firstColCap = Math.max(12, Math.floor(firstColH / rowStep) + 1);
+      const otherColCap = Math.max(10, Math.floor(otherColH / rowStep) + 1);
+
+      const remainingAfterFirst = Math.max(0, expChars.length - firstColCap);
+      const totalCols = 1 + Math.ceil(remainingAfterFirst / otherColCap);
+      const colStep = totalCols > 1 ? Math.min(68, availW / (totalCols - 1)) : 0;
+
+      ctx.font = '600 ' + expFont + 'px ' + serifFont;
+      ctx.fillStyle = '#161311';
+
+      let cursor = 0;
+      for (let colIdx = 0; colIdx < totalCols && cursor < expChars.length; colIdx++) {
+        const cap = colIdx === 0 ? firstColCap : otherColCap;
+        const startY = colIdx === 0 ? expTopY : expBodyTopY;
+        const x = expAreaRightX - colIdx * colStep;
+        for (let r = 0; r < cap && cursor < expChars.length; r++) {
+          drawVerticalChar(ctx, expChars[cursor], x, startY + r * rowStep, expFont);
+          cursor += 1;
+        }
+      }
     }
 
-    // 7. 分項指引
-    if (measuredAspects.length > 0) {
-      ctx.strokeStyle = '#DFCFAF';
-      ctx.setLineDash([8, 8]);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(PAD, y);
-      ctx.lineTo(PAD + INNER_W, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      y += 32;
-
-      measuredAspects.forEach((item) => {
-        const boxH = Math.max(1, item.lines.length) * 44 + 32;
-        ctx.fillStyle = '#FFFDF8';
-        drawRoundedRect(ctx, PAD, y, INNER_W, boxH, 14);
-        ctx.fill();
-        ctx.strokeStyle = '#EAE0CC';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = theme.accent;
-        ctx.font = '800 30px ' + serifFont;
-        ctx.fillText(item.label, PAD + 26, y + 48);
-
-        ctx.fillStyle = '#2B2019';
-        ctx.font = '400 29px ' + sansFont;
-        item.lines.forEach((line, i) => {
-          ctx.fillText(line, PAD + 190, y + 48 + i * 44);
-        });
-        y += boxH + 14;
-      });
-      y += 14;
-    }
-
-    // 8. 緣分提醒緞帶
-    if (reminderLines.length > 0) {
-      const remH = 38 + reminderLines.length * 44;
-      ctx.fillStyle = '#FBF0D3';
-      drawRoundedRect(ctx, PAD, y, INNER_W, remH, 16);
-      ctx.fill();
-      ctx.strokeStyle = '#E0BE74';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#6E490D';
-      ctx.font = '700 30px ' + sansFont;
-      reminderLines.forEach((line, i) => {
-        ctx.fillText(line, W / 2, y + 46 + i * 44);
-      });
-      y += remH + 34;
-    }
-
-    // 9. 底部日期與朱紅落款方印
-    const now = new Date();
-    const dateStr =
-      now.getFullYear() +
-      ' 年 ' +
-      (now.getMonth() + 1) +
-      ' 月 ' +
-      now.getDate() +
-      ' 日　求得此籤';
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#8A7868';
-    ctx.font = '500 24px ' + sansFont;
-    ctx.fillText(dateStr, PAD + 8, totalH - 84);
-
-    // 落款方印
-    const sealSize = 72;
-    const sx = W - PAD - sealSize;
-    const sy = totalH - 128;
-    ctx.fillStyle = '#962023';
-    drawRoundedRect(ctx, sx, sy, sealSize, sealSize, 10);
-    ctx.fill();
-    ctx.strokeStyle = '#E5C37A';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    const sealChars = Array.from((CONFIG.sealText || '姻緣靈籤').slice(0, 4));
-    ctx.fillStyle = '#FFF8EA';
-    ctx.font = '700 24px ' + serifFont;
+    // 9. 底部宮址
+    ctx.fillStyle = '#141110';
+    ctx.font = '700 32px ' + serifFont;
     ctx.textAlign = 'center';
-    ctx.fillText((sealChars[0] || '') + (sealChars[1] || ''), sx + sealSize / 2, sy + 31);
-    ctx.fillText((sealChars[2] || '') + (sealChars[3] || ''), sx + sealSize / 2, sy + 60);
+    ctx.fillText(CONFIG.slipAddress || '宮址：台中市東區旱溪街48號（旱溪媽祖廟）', W / 2, H - 62);
 
     return canvas;
   }
